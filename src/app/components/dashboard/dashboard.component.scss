@@ -1,0 +1,147 @@
+// Navbar amigable y visible
+// Navbar con letras oscuras para fondo claro
+.navbar-brand, .navbar-text, .navbar-nav .nav-link, .navbar-nav .btn, .navbar-nav span, .navbar-nav .text-white {
+  color: #1e293b !important;
+  text-shadow: none !important;
+}
+.navbar {
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(30,41,59,0.12);
+}
+.navbar .btn, .navbar .btn span {
+  color: #1e293b !important;
+  font-weight: 600;
+  text-shadow: none;
+}
+.navbar .btn.bg-red-700\/80, .navbar .btn.bg-red-800 {
+  background: #dc2626 !important;
+  border: none;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(220,38,38,0.10);
+}
+.navbar .btn.bg-red-700\/80:hover, .navbar .btn.bg-red-800:hover {
+  background: #b91c1c !important;
+}
+// Paleta amigable y accesible
+$azul: #3b82f6;
+$azul-oscuro: #1e293b;
+$verde: #22c55e;
+$rojo: #ef4444;
+$amarillo: #facc15;
+$gris-claro: #f3f4f6;
+$gris: #94a3b8;
+$blanco: #fff;
+
+.card, .modal-content {
+  background: $blanco;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 12px rgba(59, 130, 246, 0.07);
+}
+
+.card-header {
+  background: linear-gradient(90deg, $azul 60%, $azul-oscuro 100%) !important;
+  color: $blanco !important;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary, .btn-info, .btn-success, .btn-warning, .btn-danger {
+  border-radius: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.btn-outline-info {
+  color: $azul;
+  border-color: $azul;
+  &:hover { background: $azul; color: $blanco; }
+}
+
+.btn-outline-success {
+  color: $verde;
+  border-color: $verde;
+  &:hover { background: $verde; color: $blanco; }
+}
+
+.btn-outline-danger {
+  color: $rojo;
+  border-color: $rojo;
+  &:hover { background: $rojo; color: $blanco; }
+}
+
+.table {
+  background: $blanco;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.table-bordered th, .table-bordered td {
+  border-color: $gris;
+}
+.table thead th {
+  background: $gris-claro;
+  color: $azul-oscuro;
+}
+
+.alert-info {
+  background: linear-gradient(90deg, $azul 60%, $azul-oscuro 100%) !important;
+  color: $blanco !important;
+}
+.alert-success {
+  background: linear-gradient(90deg, $verde 60%, $azul 100%) !important;
+  color: $blanco !important;
+}
+.alert-danger {
+  background: linear-gradient(90deg, $rojo 60%, $azul-oscuro 100%) !important;
+  color: $blanco !important;
+}
+.alert-warning {
+  background: linear-gradient(90deg, $amarillo 60%, $gris 100%) !important;
+  color: $azul-oscuro !important;
+}
+
+.badge.bg-success, .badge.bg-danger {
+  font-size: 0.95em;
+  padding: 0.4em 0.7em;
+  border-radius: 0.5em;
+}
+
+.modal-header {
+  background: linear-gradient(90deg, $azul 60%, $azul-oscuro 100%) !important;
+  color: $blanco !important;
+}
+
+.list-group-item {
+  background: $blanco;
+  border-color: $gris-claro;
+}
+
+.form-control:focus {
+  border-color: $azul;
+  box-shadow: 0 0 0 0.2rem rgba(59,130,246,0.15);
+}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:host {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Forzar overlay de los modales personalizados */
+.modal.d-block {
+  display: block !important;
+  background: rgba(0,0,0,0.5) !important;
+  position: fixed !important;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 1050;
+  overflow-y: auto;
+}
+.modal-dialog {
+  margin-top: 5vh;
+}
+
+// Ajustes para que los modales y tarjetas se vean más como Bootstrap puro
+.card {
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.modal-content {
+  border-radius: 0.7rem;
+}

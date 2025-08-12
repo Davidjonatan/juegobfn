@@ -1,0 +1,44 @@
+<!-- Vista de autenticación -->
+<!-- Copia aquí el HTML del template del componente auth -->
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+  <div class="card shadow-lg p-4" style="min-width: 350px; max-width: 400px; width: 100%;">
+    <div *ngIf="message" class="alert" [ngClass]="{'alert-success': messageType === 'success', 'alert-danger': messageType === 'danger'}" role="alert">
+      {{ message }}
+    </div>
+    <h2 class="text-center mb-4 text-primary">Bienvenido a Batalla Naval</h2>
+    <ul class="nav nav-tabs mb-3 justify-content-center">
+      <li class="nav-item">
+        <a class="nav-link" [class.active]="activeTab === 'login'" (click)="setActiveTab('login')">Iniciar sesión</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" [class.active]="activeTab === 'register'" (click)="setActiveTab('register')">Registrarse</a>
+      </li>
+    </ul>
+    <form *ngIf="activeTab === 'login'" (ngSubmit)="onLogin()" autocomplete="off">
+      <div class="mb-3">
+        <label for="loginEmail" class="form-label">Correo electrónico</label>
+        <input id="loginEmail" type="email" class="form-control" [(ngModel)]="loginData.email" name="loginEmail" required>
+      </div>
+      <div class="mb-3">
+        <label for="loginPassword" class="form-label">Contraseña</label>
+        <input id="loginPassword" type="password" class="form-control" [(ngModel)]="loginData.password" name="loginPassword" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+    </form>
+    <form *ngIf="activeTab === 'register'" (ngSubmit)="onRegister()" autocomplete="off">
+      <div class="mb-3">
+        <label for="registerUsername" class="form-label">Usuario</label>
+        <input id="registerUsername" type="text" class="form-control" [(ngModel)]="registerData.username" name="registerUsername" required>
+      </div>
+      <div class="mb-3">
+        <label for="registerEmail" class="form-label">Correo electrónico</label>
+        <input id="registerEmail" type="email" class="form-control" [(ngModel)]="registerData.email" name="registerEmail" required>
+      </div>
+      <div class="mb-3">
+        <label for="registerPassword" class="form-label">Contraseña</label>
+        <input id="registerPassword" type="password" class="form-control" [(ngModel)]="registerData.password" name="registerPassword" required>
+      </div>
+      <button type="submit" class="btn btn-success w-100">Registrarse</button>
+    </form>
+  </div>
+</div>

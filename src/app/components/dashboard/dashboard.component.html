@@ -1,0 +1,212 @@
+<!-- dashboard.component.html extraído del template inline -->
+<!-- Copia aquí el HTML del dashboard, ya migrado -->
+
+<!-- Header, Sidebar, Main Content, Modals, etc. -->
+<!-- ...El HTML completo ya fue extraído y está listo para usarse... -->
+
+<!-- Dashboard principal con Bootstrap -->
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary mb-0">Panel de Batalla Naval</h2>
+    <div class="d-flex gap-2">
+      <button class="btn btn-info" (click)="showStats()">
+        <i class="bi bi-bar-chart"></i> Ver estadísticas
+      </button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">Tus Partidas</div>
+        <div class="card-body">
+          <ul class="list-group">
+            <li *ngFor="let game of games" class="list-group-item d-flex justify-content-between align-items-center">
+              <span>
+                {{ game.name }} <span class="badge bg-secondary">{{ getStatusText(game.status) }}</span>
+              </span>
+              <span>
+                <button class="btn btn-sm btn-outline-info me-1" (click)="viewGameBoard(game.id)">Ver tablero</button>
+                <button class="btn btn-sm btn-outline-success" (click)="joinGame(game.id)">Unirse</button>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <!-- Partidas en curso -->
+      <div class="card mb-4" *ngIf="activeGames.length > 0">
+        <div class="card-header bg-warning text-dark">Partidas en curso</div>
+        <div class="card-body">
+          <ul class="list-group">
+            <li *ngFor="let game of activeGames" class="list-group-item d-flex justify-content-between align-items-center">
+              <span>
+                {{ game.name }} <span class="badge bg-info text-dark">En progreso</span>
+              </span>
+              <span>
+                <button class="btn btn-sm btn-outline-primary me-1" (click)="continueGame(game.id)">Continuar</button>
+                <button class="btn btn-sm btn-outline-danger" (click)="abandonGame(game.id)">Abandonar</button>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">Crear nueva partida</div>
+        <div class="card-body">
+          <input type="text" class="form-control mb-2" placeholder="Nombre de la partida" [(ngModel)]="newGameName">
+          <button class="btn btn-success w-100" (click)="createGame()" [disabled]="activeGames.length > 0">Crear</button>
+          <div *ngIf="activeGames.length > 0" class="alert alert-warning mt-2 mb-0 p-2 text-center">
+            Solo puedes tener una partida en curso. Termina o abandona la actual para crear otra.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de estadísticas Bootstrap -->
+<div class="modal fade show" tabindex="-1" [ngClass]="{'d-block': showStatsModal}" [ngStyle]="{'background': showStatsModal ? 'rgba(0,0,0,0.5)' : ''}" *ngIf="showStatsModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">Estadísticas</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeStatsModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="stats; else noStats">
+          <ul class="list-group mb-3">
+            <li class="list-group-item">Partidas jugadas: <b>{{ stats.totalGames }}</b></li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Ganadas: <b>{{ stats.wonGames }}</b>
+              <button class="btn btn-sm btn-outline-success" (click)="showWonGamesDetails()">Ver detalle</button>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Perdidas: <b>{{ stats.lostGames }}</b>
+              <button class="btn btn-sm btn-outline-danger" (click)="showLostGamesDetails()">Ver detalle</button>
+            </li>
+            <li class="list-group-item">Porcentaje de victorias: <b>{{ getWinRate() }}%</b></li>
+          </ul>
+          <div class="mb-3">
+            <canvas id="statsChart" width="100%" height="200"></canvas>
+          </div>
+        </div>
+        <ng-template #noStats>
+          <div class="alert alert-warning">No hay estadísticas disponibles.</div>
+        </ng-template>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeStatsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Fin del modal de estadísticas -->
+
+<!-- Modal de detalle de partidas ganadas/perdidas -->
+<div class="modal fade show" tabindex="-1" [ngClass]="{'d-block': showGameDetailsModal}" [ngStyle]="{'background': showGameDetailsModal ? 'rgba(0,0,0,0.5)' : ''}" *ngIf="showGameDetailsModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">{{ gameDetailsTitle }}</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeGameDetailsModal()"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="list-group">
+          <li *ngFor="let game of gameDetailsList" class="list-group-item d-flex justify-content-between align-items-center">
+            <span>
+              {{ game.name }} vs {{ game.opponent }}
+              <span class="badge ms-2" [ngClass]="{
+                'bg-success': gameDetailsTitle.includes('Ganados'),
+                'bg-danger': gameDetailsTitle.includes('Perdidos')
+              }">
+                {{ gameDetailsTitle.includes('Ganados') ? 'Ganado' : (gameDetailsTitle.includes('Perdidos') ? 'Perdido' : '') }}
+              </span>
+            </span>
+            <button class="btn btn-sm btn-outline-info" (click)="viewGameBoard(game.id)">Ver tablero</button>
+          </li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeGameDetailsModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Fin del modal de detalle -->
+
+<!-- Modal para ver tablero final de una partida -->
+<div class="modal fade show" tabindex="-1" [ngClass]="{'d-block': showBoardModal}" [ngStyle]="{'background': showBoardModal ? 'rgba(0,0,0,0.5)' : ''}" *ngIf="showBoardModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title">Tablero final</h5>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeBoardModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="gameBoardState?.length || opponentBoardState?.length; else noBoard">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="fw-bold mb-1">Tablero final de {{ playerBoardUsername || 'Jugador' }}</div>
+              <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th class="bg-light" scope="col"></th>
+                      <th *ngFor="let col of ['A','B','C','D','E','F','G','H']" class="bg-light" scope="col">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of gameBoardState; let r = index">
+                      <th class="bg-light" scope="row">{{ r + 1 }}</th>
+                      <td *ngFor="let cell of row">{{ getCellDisplay(cell) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3" *ngIf="opponentBoardState?.length">
+              <div class="fw-bold mb-1">Tablero final de {{ opponentBoardUsername || 'Oponente' }}</div>
+              <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th class="bg-light" scope="col"></th>
+                      <th *ngFor="let col of ['A','B','C','D','E','F','G','H']" class="bg-light" scope="col">{{ col }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let row of opponentBoardState; let r = index">
+                      <th class="bg-light" scope="row">{{ r + 1 }}</th>
+                      <td *ngFor="let cell of row">{{ getCellDisplay(cell) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 small text-muted">
+            <span class="me-3">🎯 = Impacto</span>
+            <span class="me-3">💧 = Agua</span>
+            <span class="me-3">🚢 = Barco</span>
+          </div>
+          <div class="mt-3">
+            <h6>Movimientos:</h6>
+            <ul class="list-group">
+              <li *ngFor="let move of gameMoves" class="list-group-item">
+                {{ move.player }} disparó a {{ move.position }} - <span [ngClass]="{'text-success': move.hit, 'text-danger': !move.hit}">{{ move.hit ? 'Acierto' : 'Fallo' }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <ng-template #noBoard>
+          <div class="alert alert-warning">No hay tablero disponible.</div>
+        </ng-template>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeBoardModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Fin del modal de tablero -->

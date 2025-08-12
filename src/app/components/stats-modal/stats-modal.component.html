@@ -1,0 +1,81 @@
+<div class="modal fade show" tabindex="-1" style="display: block; background: rgba(0,0,0,0.5);">
+	<div class="modal-dialog modal-lg modal-dialog-centered">
+		<div class="modal-content">
+			<div class="modal-header bg-info border-bottom-0 text-white" style="background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%) !important;">
+				<h5 class="modal-title">📊 Estadísticas Detalladas</h5>
+				<button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+			</div>
+			<div class="modal-body">
+				<div *ngIf="stats">
+					<!-- Gráfica de estadísticas -->
+					<div class="mb-4">
+						<h6 class="fw-semibold mb-3">Resumen de Partidas</h6>
+						<canvas id="statsChart" width="400" height="200"></canvas>
+					</div>
+
+					<!-- Lista de partidas -->
+					<div class="row mb-4">
+						<div class="col-lg-6 mb-3 mb-lg-0">
+							<h6 class="fw-semibold mb-3">🏆 Juegos Ganados ({{ stats.wonGames }})</h6>
+							<div>
+								<div *ngFor="let game of stats.wonGamesList" class="card mb-2">
+									<div class="card-body d-flex justify-content-between align-items-center">
+										<div>
+											<strong>{{ game.name }}</strong><br>
+											<small class="text-muted">vs {{ game.opponent }}</small>
+										</div>
+										<button class="btn btn-primary btn-sm" (click)="viewGameDetails(game.id)">👁️ Ver</button>
+									</div>
+									<div class="card-footer text-end small text-muted">{{ game.createdAt | date:'short' }}</div>
+								</div>
+								<div *ngIf="stats.wonGamesList.length === 0" class="text-center text-muted py-2">
+									<p>No hay partidas ganadas</p>
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-6">
+							<h6 class="fw-semibold mb-3">😔 Juegos Perdidos ({{ stats.lostGames }})</h6>
+							<div>
+								<div *ngFor="let game of stats.lostGamesList" class="card mb-2">
+									<div class="card-body d-flex justify-content-between align-items-center">
+										<div>
+											<strong>{{ game.name }}</strong><br>
+											<small class="text-muted">vs {{ game.opponent }}</small>
+										</div>
+										<button class="btn btn-primary btn-sm" (click)="viewGameDetails(game.id)">👁️ Ver</button>
+									</div>
+									<div class="card-footer text-end small text-muted">{{ game.createdAt | date:'short' }}</div>
+								</div>
+								<div *ngIf="stats.lostGamesList.length === 0" class="text-center text-muted py-2">
+									<p>No hay partidas perdidas</p>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Estadísticas adicionales -->
+					<div class="card mb-3" style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%) !important;">
+						<div class="card-body">
+							<h6 class="fw-semibold mb-3 text-info">📈 Estadísticas Generales</h6>
+							<div class="row text-center">
+								<div class="col-4">
+									<h4 class="text-info">{{ stats.totalGames }}</h4>
+									<small class="text-muted">Total Partidas</small>
+								</div>
+								<div class="col-4">
+									<h4 class="text-info">{{ getWinRate() }}%</h4>
+									<small class="text-muted">Porcentaje Victoria</small>
+								</div>
+								<div class="col-4">
+									<h4 class="text-info">{{ stats.wonGames + stats.lostGames }}</h4>
+									<small class="text-muted">Partidas Jugadas</small>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal-backdrop fade show"></div>

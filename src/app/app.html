@@ -1,0 +1,21 @@
+<!-- Barra de Navegación solo si hay sesión -->
+<nav class="navbar navbar-expand-lg shadow-lg rounded-b-2xl bg-gray-100/90 backdrop-blur-sm border-b border-gray-300/70 text-dark" *ngIf="isAuthenticated">
+  <div class="container-fluid">
+    <a class="navbar-brand font-bold tracking-wider flex items-center gap-2 text-2xl text-dark" href="#" (click)="$event.preventDefault(); navigateToDashboard()">
+      🚢 <span class="text-dark">{{ title }}</span>
+    </a>
+    <div class="navbar-nav ms-auto flex items-center gap-4">
+      <span class="navbar-text me-3 flex items-center gap-1 text-dark">
+        <span class="text-lg text-dark">👤</span> <span class="text-dark">{{ currentUser?.username }}</span>
+      </span>
+      <button class="bg-red-700/80 hover:bg-red-800 text-white px-4 py-2 rounded-lg transition-all duration-200 flex items-center gap-2 shadow border-0" (click)="logout()">
+        🚪 <span class="text-white">Cerrar Sesión</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenido Principal SIEMPRE visible -->
+<main>
+  <router-outlet></router-outlet>
+</main>

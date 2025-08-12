@@ -1,0 +1,131 @@
+
+<div class="container py-4">
+	<div class="row mb-3 align-items-center">
+		<div class="col-12 col-md-8">
+			<h2 class="mb-0">
+				<i class="bi bi-controller"></i>
+				Batalla Naval
+			</h2>
+			<div class="text-muted small">
+				<i class="bi bi-hash"></i> Partida #{{ gameId }}
+			</div>
+		</div>
+		<div class="col-12 col-md-4 text-md-end mt-2 mt-md-0">
+			<button #dashboardBtn class="btn btn-outline-primary me-2" (click)="backToDashboard()">
+				<i class="bi bi-arrow-left"></i> Volver al Dashboard
+			</button>
+			<button class="btn btn-outline-secondary" (click)="showGameHistory()">
+				<i class="bi bi-clock-history"></i> Historial
+			</button>
+		</div>
+	</div>
+
+	<div *ngIf="loading" class="text-center my-5">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Cargando...</span>
+		</div>
+		<div class="mt-2">Cargando tablero...</div>
+	</div>
+
+	<div *ngIf="!loading && gameState" class="row g-4">
+		<div class="col-12 col-lg-6">
+					<app-game-board
+						[board]="myBoard"
+						[title]="'Tu tablero (' + currentUser?.username + ')'"
+						[isOpponent]="false"
+						[disabled]="true">
+					</app-game-board>
+		</div>
+		<div class="col-12 col-lg-6">
+					<app-game-board
+						[board]="opponentBoard"
+						[title]="'Tablero de ' + getOpponentName()"
+						[isOpponent]="true"
+						[disabled]="!isMyTurn || gameState.waiting || gameState.game.status === 'finished'"
+						(cellClick)="onOpponentCellClick($event)">
+					</app-game-board>
+		</div>
+	</div>
+
+	<div *ngIf="!loading && gameState" class="row mt-4">
+		<div class="col-12 col-md-8">
+							<div class="alert"
+									 [ngClass]="{
+										 'alert-info': gameState.waiting,
+										 'alert-success': (!gameState.waiting && gameState.game.status === 'active' && isMyTurn) || (!gameState.waiting && gameState.game.status === 'finished' && isWinner),
+										 'alert-warning': !gameState.waiting && gameState.game.status === 'active' && !isMyTurn,
+										 'alert-danger': !gameState.waiting && gameState.game.status === 'finished' && !isWinner
+									 }">
+				<i class="bi" [ngClass]="{
+					'bi-hourglass-split': gameState.waiting,
+					'bi-bullseye': !gameState.waiting && isMyTurn && gameState.game.status === 'active',
+					'bi-hourglass': !gameState.waiting && !isMyTurn && gameState.game.status === 'active',
+					'bi-trophy': gameState.game.status === 'finished' && isWinner,
+					'bi-emoji-frown': gameState.game.status === 'finished' && !isWinner
+				}"></i>
+				{{ getTurnMessage() }}
+			</div>
+			<div *ngIf="gameState.game.status === 'finished' && isWinner" class="alert alert-success mt-2">
+				<i class="bi bi-trophy"></i> {{ getVictoryMessage() }}
+			</div>
+			<div *ngIf="gameState.game.status === 'finished' && !isWinner" class="alert alert-danger mt-2">
+				<i class="bi bi-emoji-frown"></i> {{ getVictoryMessage() }}
+			</div>
+		</div>
+		<div class="col-12 col-md-4 text-md-end mt-3 mt-md-0">
+			<button class="btn btn-danger" (click)="abandonarPartida()" [disabled]="gameState.game.status === 'finished'">
+				<i class="bi bi-flag"></i> {{ gameState.waiting ? 'Cancelar' : 'Abandonar' }}
+			</button>
+		</div>
+	</div>
+
+	<!-- Modal de historial de jugadas -->
+	<div class="modal fade show" tabindex="-1" style="display: block; background: rgba(0,0,0,0.5);" *ngIf="showHistoryModal">
+		<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title"><i class="bi bi-clock-history"></i> Historial de Jugadas</h5>
+					<button type="button" class="btn-close" (click)="closeHistoryModal()"></button>
+				</div>
+				<div class="modal-body">
+					<div *ngIf="gameMoves.length === 0" class="text-center text-muted">
+						<i class="bi bi-inbox"></i> No hay jugadas registradas aún.
+					</div>
+					<table *ngIf="gameMoves.length > 0" class="table table-striped table-bordered align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>#</th>
+								<th>Jugador</th>
+								<th>Posición</th>
+								<th>Resultado</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr *ngFor="let move of gameMoves; let i = index">
+								<td>{{ i + 1 }}</td>
+								<td>
+									<i class="bi bi-person-circle"></i> {{ move.player }}
+									<span *ngIf="move.player === currentUser?.username" class="badge bg-primary ms-1">Tú</span>
+								</td>
+								<td><span class="fw-bold">{{ move.position }}</span></td>
+								<td>
+									<span *ngIf="move.position === 'SUR'" class="text-danger"><i class="bi bi-flag"></i> Rendición</span>
+									<span *ngIf="move.position !== 'SUR'">
+								<span *ngIf="move.shipDestroyed" class="text-warning"><i class="bi bi-explosion"></i> Barco destruido</span>
+								<span *ngIf="!move.shipDestroyed" class="text-info"><i class="bi bi-droplet"></i> Agua</span>
+									</span>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" (click)="closeHistoryModal()">
+						<i class="bi bi-x-lg"></i> Cerrar
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div *ngIf="showHistoryModal" class="modal-backdrop fade show"></div>
+</div>

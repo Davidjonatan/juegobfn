@@ -1,0 +1,30 @@
+// Colores para el tablero
+.board-cell {
+	width: 2.2em;
+	height: 2.2em;
+	text-align: center;
+	font-size: 1.3em;
+	border-radius: 0.3em;
+	background: #f3f4f6;
+	transition: background 0.2s;
+}
+.board-cell.hit {
+	background: #fee2e2 !important; // rojo claro
+	color: #b91c1c;
+}
+.board-cell.miss {
+	background: #dbeafe !important; // azul claro
+	color: #2563eb;
+}
+.board-cell.ship {
+	background: #bbf7d0 !important; // verde claro
+	color: #166534;
+}
+.board-cell.water {
+	background: #f3f4f6 !important;
+}
+.board-cell.selected {
+	outline: 2px solid #3b82f6;
+}
+// Archivo SCSS para estilos globales del game-board
+// Puedes migrar aquí los estilos personalizados si los necesitas

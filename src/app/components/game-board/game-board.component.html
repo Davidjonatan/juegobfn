@@ -1,0 +1,36 @@
+<div class="game-board card shadow-sm mb-3">
+	<div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
+		<span><i class="bi bi-grid-3x3-gap"></i> {{ title }}</span>
+		<span *ngIf="isOpponent" class="badge bg-info">Oponente</span>
+		<span *ngIf="!isOpponent" class="badge bg-success">Tú</span>
+	</div>
+	<div class="card-body p-2">
+		<div class="table-responsive">
+			<table class="table table-bordered text-center align-middle mb-0 game-board-table">
+				<thead>
+					<tr>
+						<th class="bg-light"></th>
+						<th *ngFor="let col of columns; let c = index" class="bg-light">{{ col }}</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let row of rows; let r = index">
+						<th class="bg-light">{{ r + 1 }}</th>
+						<td *ngFor="let col of columns; let c = index"
+								[ngClass]="getCellClass(r, c) + (disabled ? ' disabled' : '')"
+								[title]="getCellTitle(r, c)"
+								(click)="onCellClick(r, c)"
+								style="cursor: pointer; min-width: 2.5rem; min-height: 2.5rem; font-size: 1.5rem;">
+							<span>
+								{{ getCellDisplay(r, c) }}
+							</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<div *ngIf="disabled" class="text-center text-muted mt-2">
+			<i class="bi bi-lock"></i> Tablero bloqueado
+		</div>
+	</div>
+</div>

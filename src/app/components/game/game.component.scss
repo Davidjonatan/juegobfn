@@ -1,0 +1,28 @@
+// Colores amigables para el juego
+.alert-info, .alert-success, .alert-danger, .alert-warning {
+	border-radius: 0.5rem;
+	font-size: 1.05em;
+}
+
+.btn-outline-secondary {
+	color: #64748b;
+	border-color: #64748b;
+	&:hover { background: #64748b; color: #fff; }
+}
+
+.modal-content {
+	border-radius: 0.7rem;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+	background-color: #f1f5f9;
+}
+.table-striped > tbody > tr:nth-of-type(even) {
+	background-color: #e0e7ef;
+}
+
+.table th, .table td {
+	vertical-align: middle;
+}
+// Archivo SCSS para estilos globales del juego
+// Puedes migrar aquí los estilos personalizados si los necesitas
